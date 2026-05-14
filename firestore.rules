@@ -1,0 +1,28 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Projects: only the owner can read/write
+    match /projects/{projectKey} {
+      allow read, write: if request.auth != null && request.auth.uid == resource.data.ownerId;
+      allow create: if request.auth != null;
+    }
+
+    // Usage: only Cloud Functions (admin SDK) should write
+    // Portal can read its own usage
+    match /usage/{projectKey}/{document=**} {
+      allow read: if request.auth != null;
+      allow write: if false; // Only admin SDK (functions) writes here
+    }
+
+    // Users: each user reads/writes only their own record
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Tokens: only Cloud Functions (admin SDK) reads/writes
+    match /tokens/{projectKey} {
+      allow read, write: if false;
+    }
+  }
+}

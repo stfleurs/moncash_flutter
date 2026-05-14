@@ -1,0 +1,26 @@
+name: moncash_flutter
+description: >-
+  The Stripe-like developer experience for MonCash. Secure Flutter SDK for
+  Haitian mobile payments — zero-secret architecture, Android & iOS.
+version: 0.1.0
+homepage: https://moncash.dev
+repository: https://github.com/stfleurs/moncash_flutter
+
+environment:
+  sdk: '>=3.2.3 <4.0.0'
+  flutter: ">=3.16.0"
+
+dependencies:
+  app_links: ^6.0.0
+  flutter:
+    sdk: flutter
+  http: ^1.2.0
+  url_launcher: ^6.2.0
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true

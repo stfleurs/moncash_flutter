@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — MonCash Dev</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar">
+  <div class="navbar-brand">
+    <div class="logo-mark">M</div>
+    <span>MonCash <span style="color:var(--indigo-light)">Dev</span></span>
+  </div>
+  <div class="navbar-links">
+    <span id="user-email" style="font-size:0.85rem;color:var(--text-muted)"></span>
+    <button class="btn btn-ghost btn-sm" onclick="signOut()">Sign Out</button>
+  </div>
+</nav>
+
+<!-- App layout -->
+<div class="app-layout">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <a href="dashboard.html" class="sidebar-item active" id="nav-dashboard">
+      <span class="sidebar-icon">⊞</span> Projects
+    </a>
+    <a href="billing.html" class="sidebar-item" id="nav-billing">
+      <span class="sidebar-icon">💳</span> Billing
+    </a>
+    <a href="https://pub.dev/packages/moncash_flutter" class="sidebar-item" target="_blank">
+      <span class="sidebar-icon">📦</span> pub.dev
+    </a>
+    <a href="https://github.com/stfleurs/moncash_flutter" class="sidebar-item" target="_blank">
+      <span class="sidebar-icon">⎇</span> GitHub
+    </a>
+    <div style="margin-top:auto">
+      <div class="glass" style="padding:1rem;font-size:0.78rem;color:var(--text-muted)">
+        Plan: <strong id="user-plan" style="color:var(--indigo-light)">Free</strong><br/>
+        <a href="billing.html" style="color:var(--indigo-light);font-size:0.75rem">Upgrade →</a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main content -->
+  <main class="main-content">
+    <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;padding-bottom:1.5rem">
+      <div>
+        <div class="page-title">Projects</div>
+        <div class="page-subtitle">Each project has its own secure MonCash credentials and API key.</div>
+      </div>
+      <button class="btn btn-primary" onclick="openNewProjectModal()">+ New Project</button>
+    </div>
+
+    <!-- Projects grid -->
+    <div class="projects-grid fade-in" id="projects-grid">
+      <!-- Skeleton loaders -->
+      <div class="glass project-card" style="min-height:180px;background:var(--bg-2);animation:pulse 1.5s ease infinite">
+        <div style="height:1rem;background:var(--bg-3);border-radius:99px;width:60%;margin-bottom:0.75rem"></div>
+        <div style="height:0.75rem;background:var(--bg-3);border-radius:99px;width:40%"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- New Project Modal -->
+<div class="modal-overlay" id="new-project-modal">
+  <div class="modal glass">
+    <div class="modal-header">
+      <div class="modal-title">New Project</div>
+      <button class="modal-close" onclick="closeNewProjectModal()">✕</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="proj-name">Project Name</label>
+      <input class="form-input" id="proj-name" placeholder="My App" maxlength="60" />
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="proj-env">Environment</label>
+      <select class="form-input" id="proj-env">
+        <option value="sandbox">Sandbox (Test)</option>
+        <option value="live">Live (Production)</option>
+      </select>
+    </div>
+    <div id="new-proj-error" style="color:var(--red);font-size:0.83rem;margin-bottom:0.75rem;display:none"></div>
+    <div style="display:flex;gap:0.75rem;justify-content:flex-end">
+      <button class="btn btn-ghost" onclick="closeNewProjectModal()">Cancel</button>
+      <button class="btn btn-primary" id="btn-create-proj" onclick="createProject()">Create Project</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div class="toast-container" id="toast-container"></div>
+
+<script type="module">
+  import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+  import { getAuth, onAuthStateChanged, signOut as fbSignOut } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
+  import { getFirestore, collection, query, where, getDocs, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+  import { getFunctions, httpsCallable } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-functions.js';
+
+  const firebaseConfig = {
+    apiKey: "YOUR_API_KEY",
+    authDomain: "YOUR_PROJECT.firebaseapp.com",
+    projectId: "YOUR_PROJECT_ID",
+    storageBucket: "YOUR_PROJECT.appspot.com",
+    messagingSenderId: "YOUR_SENDER_ID",
+    appId: "YOUR_APP_ID",
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  const fns = getFunctions(app);
+
+  let currentUser = null;
+
+  onAuthStateChanged(auth, async (user) => {
+    if (!user) { window.location.href = 'auth.html'; return; }
+    currentUser = user;
+    document.getElementById('user-email').textContent = user.email;
+    loadProjects(user.uid);
+    loadUserPlan(user.uid);
+  });
+
+  async function loadUserPlan(uid) {
+    const snap = await getDocs(query(collection(db, 'users'), where('__name__', '==', uid)));
+    if (!snap.empty) {
+      const plan = snap.docs[0].data().plan ?? 'free';
+      document.getElementById('user-plan').textContent = plan.charAt(0).toUpperCase() + plan.slice(1);
+    }
+  }
+
+  function loadProjects(uid) {
+    const q = query(collection(db, 'projects'), where('ownerId', '==', uid));
+    onSnapshot(q, (snap) => {
+      const grid = document.getElementById('projects-grid');
+      if (snap.empty) {
+        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
+          <div class="empty-icon">📦</div>
+          <h3>No projects yet</h3>
+          <p>Create your first project to get started.</p>
+          <button class="btn btn-primary" style="margin-top:1rem" onclick="window.openNewProjectModal()">+ New Project</button>
+        </div>`;
+        return;
+      }
+      grid.innerHTML = snap.docs.map(doc => {
+        const p = doc.data();
+        const isLive = p.environment === 'live';
+        const hasCredentials = p.clientIdEncrypted && p.clientIdEncrypted.length > 0;
+        return `
+          <div class="glass project-card" onclick="window.location.href='project.html?key=${p.projectKey}'" style="animation-delay:0.05s">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.75rem">
+              <span class="badge ${isLive ? 'badge-live' : 'badge-sandbox'} badge-dot">${isLive ? 'Live' : 'Sandbox'}</span>
+              ${!hasCredentials ? '<span style="font-size:0.75rem;color:var(--yellow)">⚠ Credentials not set</span>' : ''}
+            </div>
+            <div style="font-size:1.05rem;font-weight:600;margin-bottom:0.5rem">${p.name}</div>
+            <div style="font-family:\'JetBrains Mono\',monospace;font-size:0.75rem;color:var(--text-muted);margin-bottom:1rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.projectKey}</div>
+            <div class="usage-bar-track"><div class="usage-bar-fill" id="bar-${doc.id}" style="width:0%"></div></div>
+            <div style="display:flex;justify-content:space-between;margin-top:0.4rem;font-size:0.75rem;color:var(--text-muted)">
+              <span id="usage-label-${doc.id}">Loading usage...</span>
+              <span style="color:var(--indigo-light)">View →</span>
+            </div>
+          </div>`;
+      }).join('');
+
+      // Load usage for each project
+      snap.docs.forEach(doc => loadUsageForProject(doc.id, doc.data().projectKey));
+    });
+  }
+
+  async function loadUsageForProject(docId, projectKey) {
+    const monthKey = new Date().toISOString().slice(0, 7);
+    try {
+      const snap = await getDocs(collection(db, 'usage', projectKey, 'months'));
+      let count = 0;
+      snap.forEach(d => { if (d.id === monthKey) count = d.data().count; });
+      const pct = Math.min((count / 50) * 100, 100);
+      const bar = document.getElementById(`bar-${docId}`);
+      const label = document.getElementById(`usage-label-${docId}`);
+      if (bar) { bar.style.width = `${pct}%`; if (pct >= 90) bar.classList.add('danger'); else if (pct >= 60) bar.classList.add('warning'); }
+      if (label) label.textContent = `${count} calls this month`;
+    } catch (_) {}
+  }
+
+  window.openNewProjectModal = () => {
+    document.getElementById('new-project-modal').classList.add('open');
+    document.getElementById('proj-name').focus();
+  };
+  window.closeNewProjectModal = () => {
+    document.getElementById('new-project-modal').classList.remove('open');
+  };
+
+  window.createProject = async () => {
+    const name = document.getElementById('proj-name').value.trim();
+    const environment = document.getElementById('proj-env').value;
+    const errEl = document.getElementById('new-proj-error');
+    if (!name) { errEl.textContent = 'Project name is required.'; errEl.style.display = 'block'; return; }
+    errEl.style.display = 'none';
+    const btn = document.getElementById('btn-create-proj');
+    btn.disabled = true; btn.innerHTML = '<div class="spinner"></div> Creating...';
+    try {
+      const fn = httpsCallable(fns, 'createProject');
+      const result = await fn({ name, environment });
+      window.location.href = `project.html?key=${result.data.projectKey}`;
+    } catch (e) {
+      errEl.textContent = e.message; errEl.style.display = 'block';
+      btn.disabled = false; btn.textContent = 'Create Project';
+    }
+  };
+
+  window.signOut = async () => {
+    await fbSignOut(auth);
+    window.location.href = 'auth.html';
+  };
+</script>
+
+</body>
+</html>

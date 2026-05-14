@@ -1,0 +1,22 @@
+name: moncash_flutter_example
+description: Example app for moncash_flutter.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.2.3 <4.0.0'
+
+dependencies:
+  app_links: ^6.0.0
+  flutter:
+    sdk: flutter
+  moncash_flutter:
+    path: ../
+
+dev_dependencies:
+  flutter_lints: ^3.0.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true

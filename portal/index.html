@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MonCash Dev — The Stripe-like experience for Haitian payments</title>
+  <meta name="description" content="Integrate MonCash into your Flutter app in minutes. Secure backend, zero-secret architecture, usage-based pricing." />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar">
+  <div class="navbar-brand">
+    <div class="logo-mark">M</div>
+    <span>MonCash <span style="color:var(--indigo-light)">Dev</span></span>
+  </div>
+  <div class="navbar-links">
+    <a href="#features" class="nav-link">Features</a>
+    <a href="#pricing" class="nav-link">Pricing</a>
+    <a href="https://github.com/stfleurs/moncash_flutter" class="nav-link" target="_blank">GitHub</a>
+    <a href="auth.html" class="btn btn-outline btn-sm" style="margin-left:0.5rem">Sign In</a>
+    <a href="auth.html#signup" class="btn btn-primary btn-sm">Get Started</a>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div style="position:relative;z-index:1;max-width:800px">
+    <div class="hero-eyebrow">🇭🇹 Built for Haitian Developers</div>
+    <h1 class="hero-title">
+      The <span class="gradient-text">Stripe-like</span><br/>experience for MonCash
+    </h1>
+    <p class="hero-subtitle">
+      Integrate MonCash payments into your Flutter app in minutes. 
+      Zero-secret architecture — your credentials never touch the APK.
+    </p>
+    <div class="hero-actions">
+      <a href="auth.html#signup" class="btn btn-primary btn-lg">Start for Free →</a>
+      <a href="https://pub.dev/packages/moncash_flutter" class="btn btn-outline btn-lg" target="_blank">pub.dev Package</a>
+    </div>
+
+    <!-- Code preview -->
+    <div class="code-block glass" style="margin-top:3rem;max-width:600px;margin-left:auto;margin-right:auto">
+      <div class="code-comment">// Your Flutter app — no secrets, ever</div>
+      <br/>
+      <span class="code-keyword">final</span> moncash = <span class="code-class">MoncashClient</span>(<br/>
+      &nbsp;&nbsp;<span class="code-method">projectKey</span>: <span class="code-string">'pk_live_xxxxxxxxxxxx'</span>,<br/>
+      &nbsp;&nbsp;<span class="code-method">environment</span>: <span class="code-class">MoncashEnvironment</span>.live,<br/>
+      );<br/><br/>
+      <span class="code-keyword">final</span> payment = <span class="code-keyword">await</span> moncash.<span class="code-method">createPayment</span>(<br/>
+      &nbsp;&nbsp;<span class="code-method">amount</span>: <span class="code-string">500</span>,<br/>
+      &nbsp;&nbsp;<span class="code-method">orderId</span>: <span class="code-string">'ORDER_001'</span>,<br/>
+      );<br/>
+      <span class="code-keyword">await</span> <span class="code-class">MoncashRedirectHandler</span>.<span class="code-method">launch</span>(payment.redirectUrl);
+    </div>
+  </div>
+</section>
+
+<!-- Features -->
+<section class="section" id="features">
+  <div class="container">
+    <h2 class="section-title">Everything you need</h2>
+    <p class="section-subtitle">Production-ready payment infrastructure for Flutter developers.</p>
+    <div class="features-grid">
+      <div class="glass feature-card">
+        <div class="feature-icon">🔒</div>
+        <div class="feature-title">Zero-Secret Architecture</div>
+        <div class="feature-desc">Your MonCash clientId and clientSecret never touch the APK. AES-256-GCM encrypted at rest, decrypted only in-memory on our secure backend.</div>
+      </div>
+      <div class="glass feature-card">
+        <div class="feature-icon">⚡</div>
+        <div class="feature-title">One-Line Integration</div>
+        <div class="feature-desc">Initialize with just a projectKey. All 6 MonCash API operations wrapped in clean, type-safe Dart methods with full null safety.</div>
+      </div>
+      <div class="glass feature-card">
+        <div class="feature-icon">🤖</div>
+        <div class="feature-title">Smart Token Caching</div>
+        <div class="feature-desc">MonCash bearer tokens cached in Firestore and auto-refreshed 10 seconds before expiry. Zero latency, zero manual token management.</div>
+      </div>
+      <div class="glass feature-card">
+        <div class="feature-icon">📱</div>
+        <div class="feature-title">Android + iOS</div>
+        <div class="feature-desc">Full deep link support via app_links. Payment redirect to external browser with automatic return handling and transactionId extraction.</div>
+      </div>
+      <div class="glass feature-card">
+        <div class="feature-icon">🏖️</div>
+        <div class="feature-title">Sandbox Mode</div>
+        <div class="feature-desc">Separate sandbox and live environments. Test your entire payment flow without touching real money using MonCash's test endpoints.</div>
+      </div>
+      <div class="glass feature-card">
+        <div class="feature-icon">📊</div>
+        <div class="feature-title">Usage Dashboard</div>
+        <div class="feature-desc">Real-time transaction counter, monthly usage bar, and call history. Know exactly how many API calls your app is making.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Pricing -->
+<section class="section" id="pricing" style="background: radial-gradient(ellipse 60% 40% at 50% 50%, rgba(99,102,241,0.08), transparent)">
+  <div class="container">
+    <h2 class="section-title">Simple, usage-based pricing</h2>
+    <p class="section-subtitle">Free to start. Scales with your success.</p>
+    <div class="pricing-grid">
+      <div class="glass pricing-card">
+        <div class="pricing-plan">Free</div>
+        <div class="pricing-price">$0<span>/mo</span></div>
+        <div class="pricing-quota">50 API calls / month</div>
+        <ul class="pricing-features">
+          <li>All 6 MonCash APIs</li>
+          <li>Sandbox + Live</li>
+          <li>Basic dashboard</li>
+          <li>Community support</li>
+        </ul>
+        <a href="auth.html#signup" class="btn btn-outline" style="width:100%">Get Started Free</a>
+      </div>
+      <div class="glass pricing-card featured">
+        <div class="pricing-plan">Starter</div>
+        <div class="pricing-price">$5<span>/mo</span></div>
+        <div class="pricing-quota">500 API calls / month</div>
+        <ul class="pricing-features">
+          <li>Everything in Free</li>
+          <li>Usage analytics</li>
+          <li>Email support</li>
+          <li>Up to 2 projects</li>
+        </ul>
+        <a href="auth.html#signup" class="btn btn-primary" style="width:100%">Start Starter</a>
+      </div>
+      <div class="glass pricing-card">
+        <div class="pricing-plan">Growth</div>
+        <div class="pricing-price">$15<span>/mo</span></div>
+        <div class="pricing-quota">5,000 API calls / month</div>
+        <ul class="pricing-features">
+          <li>Everything in Starter</li>
+          <li>Up to 10 projects</li>
+          <li>Priority support</li>
+          <li>Webhook relay (soon)</li>
+        </ul>
+        <a href="auth.html#signup" class="btn btn-outline" style="width:100%">Start Growth</a>
+      </div>
+      <div class="glass pricing-card">
+        <div class="pricing-plan">Business</div>
+        <div class="pricing-price">$49<span>/mo</span></div>
+        <div class="pricing-quota">Unlimited API calls</div>
+        <ul class="pricing-features">
+          <li>Everything in Growth</li>
+          <li>Unlimited projects</li>
+          <li>Dedicated support</li>
+          <li>SLA guarantee</li>
+        </ul>
+        <a href="auth.html#signup" class="btn btn-outline" style="width:100%">Start Business</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+  <div style="margin-bottom:0.5rem">
+    <strong>MonCash Dev</strong> — Developer infrastructure for Haitian payments
+  </div>
+  <div>
+    <a href="https://github.com/stfleurs/moncash_flutter" style="color:var(--indigo-light)">GitHub</a> ·
+    <a href="https://pub.dev/packages/moncash_flutter" style="color:var(--indigo-light)">pub.dev</a> ·
+    <a href="mailto:support@moncash.dev" style="color:var(--indigo-light)">support@moncash.dev</a>
+  </div>
+  <div style="margin-top:0.75rem;font-size:0.78rem">Not affiliated with Digicel or MonCash. MonCash® is a trademark of Digicel Haiti.</div>
+</footer>
+
+</body>
+</html>
